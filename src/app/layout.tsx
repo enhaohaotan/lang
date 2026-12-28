@@ -7,7 +7,7 @@ import { getI18n } from "@/lib/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Language", template: "%s · Language" },
+  title: { default: "Lang", template: "%s · Lang" },
   description: "Listening, speaking, reading and writing material generated for your language and level.",
 };
 

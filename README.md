@@ -1,4 +1,4 @@
-# Language
+# Lang
 
 A prompt-driven AI language learning app. Next.js App Router, TypeScript, SQLite, Drizzle, OpenAI SDK, Zod and Tailwind CSS.
 
