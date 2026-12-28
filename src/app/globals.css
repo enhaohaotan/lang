@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f3eddf;
+  --color-ink: #141513;
+  --color-muted: #575147;
+  --color-rule: #cdc4b2;
+  --color-hover: #e4dbc7;
+  --color-alert: #b3261e;
+
+  --font-sans:
+    "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-serif:
+    Charter, "Bitstream Charter", Georgia, "Songti SC", "Noto Serif SC", serif;
+}
+
+@layer base {
+  body {
+    /* Fine dots, like the print grain of old paper. */
+    background: radial-gradient(rgb(55 42 28 / 0.055) 0.6px, transparent 0.8px)
+      0 0 / 5px 5px var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-[88rem] px-5 md:px-10;
+  }
+
+  .field {
+    @apply block h-11 w-full appearance-none rounded-none border-0 border-b border-ink bg-transparent text-base placeholder:text-muted;
+  }
+
+  /* Focus thickens the underline: a full outline would cover the label. */
+  .field:focus-visible {
+    outline-color: transparent;
+    box-shadow: 0 2px 0 var(--color-ink);
+  }
+
+  select.field {
+    padding-inline-end: 1.25rem;
+    background: linear-gradient(45deg, transparent 50%, var(--color-ink) 50%)
+        right 5px center / 5px 5px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--color-ink) 50%) right
+        center / 5px 5px no-repeat;
+  }
+
+  select.field:dir(rtl) {
+    background-position:
+      left center,
+      left 5px center;
+  }
+
+  /* Styles the open list. Browsers without support keep their native list. */
+  @supports (appearance: base-select) {
+    select.field,
+    select.field::picker(select) {
+      appearance: base-select;
+    }
+
+    select.field {
+      display: flex;
+      align-items: center;
+    }
+
+    select.field::picker-icon {
+      display: none;
+    }
+
+    select.field::picker(select) {
+      max-height: 17.875rem; /* 6.5 options, so a cut-off row hints at more */
+      padding: 0;
+      border: 1px solid var(--color-ink);
+      border-radius: 0;
+      background: var(--color-paper);
+      color: var(--color-ink);
+    }
+
+    select.field option {
+      min-height: 2.75rem;
+      padding: 0 0.75rem;
+    }
+
+    select.field option::checkmark {
+      display: none;
+    }
+
+    select.field option:checked {
+      font-weight: 700;
+    }
+
+    select.field option:is(:hover, :focus-visible) {
+      background: var(--color-hover);
+      outline: none;
+    }
+  }
+
+  .button {
+    @apply h-12 bg-ink px-6 text-start text-base font-bold text-paper transition-colors enabled:hover:bg-muted disabled:bg-rule disabled:text-muted;
+  }
+
+  .text-button {
+    @apply min-h-11 text-sm underline decoration-rule underline-offset-4 hover:decoration-ink;
+  }
+}
