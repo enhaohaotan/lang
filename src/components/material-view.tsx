@@ -24,11 +24,11 @@ export async function MaterialView({ material }: { material: Material }) {
     <article dir={textDirection(language)}>
       <h2
         lang={language}
-        className="text-4xl leading-[1.05] font-bold tracking-tight text-balance md:text-6xl"
+        className="text-[1.75rem] leading-[1.1] font-bold tracking-tight text-balance md:text-6xl md:leading-[1.05]"
       >
         {title}
       </h2>
-      <p className="mt-4 text-sm text-muted">
+      <p className="mt-2 text-sm text-muted md:mt-4">
         <bdi>
           <MaterialMeta material={material} />,{" "}
           {formatDate(material.createdAt, locale)}
@@ -36,7 +36,7 @@ export async function MaterialView({ material }: { material: Material }) {
       </p>
       <div
         lang={language}
-        className="mt-6 border-t-2 border-ink pt-6 font-serif text-xl leading-relaxed whitespace-pre-line md:mt-8 md:pt-8"
+        className="mt-4 border-t-2 border-ink pt-4 font-serif text-[1.0625rem] leading-normal whitespace-pre-line md:mt-8 md:pt-8 md:text-xl md:leading-relaxed"
       >
         <div className="max-w-[62ch]">{material.content.text}</div>
       </div>

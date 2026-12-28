@@ -1,6 +1,6 @@
 # Lang
 
-A prompt-driven AI language learning app. Next.js App Router, TypeScript, SQLite, Drizzle, OpenAI SDK, Zod and Tailwind CSS.
+A prompt-driven AI language learning app. Next.js App Router, TypeScript, SQLite (Cloudflare D1), Drizzle, OpenAI SDK, Zod and Tailwind CSS.
 
 ## Getting started
 
@@ -33,6 +33,10 @@ The interface follows the user's preferred language. Latin and Ancient Greek can
 
 ## Database
 
-After changing `src/db/schema.ts`, run `npm run db:push` to update the local database. There are no migration files until the app is deployed. The database lives in `data/app.db` and is not committed.
+After changing `src/db/schema.ts`, run `npm run db:push` to update the local database. Development uses a local copy of Cloudflare D1 in `.wrangler/`, which is not committed.
+
+## Deployment
+
+`npm run preview` runs the production build locally in the Workers runtime. `npm run deploy` publishes it to Cloudflare.
 
 There is no sign-in yet: the current user is the first user in the database.

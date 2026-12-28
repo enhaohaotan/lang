@@ -21,7 +21,7 @@ export async function SkillPage({
       : await getMaterial(user.id, skill, Number(id));
 
   return (
-    <div className="page pt-6 pb-20">
+    <div className="page pt-3 pb-12 md:pt-6 md:pb-20">
       <h1 className="sr-only">{t[skill]}</h1>
       {material ? (
         <MaterialView material={material} />
@@ -30,7 +30,7 @@ export async function SkillPage({
           {id === undefined ? t.noMaterial : t.materialNotFound}
         </p>
       )}
-      <div className="mt-12">
+      <div className="mt-8 md:mt-12">
         <GenerateForm skill={skill} t={t} />
       </div>
     </div>

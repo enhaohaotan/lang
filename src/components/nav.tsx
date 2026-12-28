@@ -13,7 +13,7 @@ export function Nav({ t }: { t: Messages }) {
     <>
       <nav
         aria-label={t.mainNav}
-        className="flex flex-wrap gap-x-3 text-sm sm:gap-x-5 sm:text-base md:gap-x-8"
+        className="flex flex-wrap gap-x-[2.5vw] text-[min(4.1vw,1rem)] in-[:lang(fi)]:text-sm sm:gap-x-5 sm:in-[:lang(fi)]:text-base md:gap-x-8"
       >
         {SKILLS.map((skill) => {
           const active = pathname === `/${skill}`;
@@ -47,7 +47,7 @@ export function Nav({ t }: { t: Messages }) {
       <div
         id="menu"
         popover="auto"
-        className="absolute inset-auto top-16 end-5 m-0 min-w-44 border border-ink bg-paper text-ink md:end-[max(2.5rem,calc((100%-88rem)/2+2.5rem))]"
+        className="fixed inset-auto top-[calc(3.5rem+env(safe-area-inset-top))] end-5 m-0 min-w-44 border border-ink bg-paper text-ink md:absolute md:top-16 md:end-[max(2.5rem,calc((100%-88rem)/2+2.5rem))]"
       >
         {MENU_PAGES.map((page) => {
           const active = pathname === `/${page}`;

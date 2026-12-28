@@ -1,6 +1,5 @@
 import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
-import { connection } from "next/server";
 import type {
   CefrLevel,
   InterfaceLanguage,
@@ -8,7 +7,7 @@ import type {
   Skill,
   UserLevel,
 } from "@/types";
-import { db } from "./client";
+import { getDb } from "./client";
 import {
   knownLanguages,
   learningLanguages,
@@ -18,13 +17,10 @@ import {
   type User,
 } from "./schema";
 
-// better-sqlite3 is synchronous, so reads call `connection()` first to keep
-// them out of the static prerender.
-
 /** The MVP has no sign-in: the first (seeded) user is the current user. */
 export async function getCurrentUser() {
-  await connection();
-  const user = db.select().from(users).orderBy(asc(users.id)).get();
+  const db = await getDb();
+  const user = await db.select().from(users).orderBy(asc(users.id)).get();
   if (!user) throw new Error("No user found. Run `npm run db:setup` first.");
   return user;
 }
@@ -33,11 +29,12 @@ export async function updateUser(
   userId: number,
   values: { name?: string; preferredLanguage?: InterfaceLanguage },
 ) {
-  db.update(users).set(values).where(eq(users.id, userId)).run();
+  const db = await getDb();
+  await db.update(users).set(values).where(eq(users.id, userId)).run();
 }
 
 export async function getKnownLanguages(userId: number) {
-  await connection();
+  const db = await getDb();
   return db
     .select()
     .from(knownLanguages)
@@ -50,7 +47,8 @@ export async function saveKnownLanguage(
   language: LanguageCode,
   level: UserLevel,
 ) {
-  db.insert(knownLanguages)
+  const db = await getDb();
+  await db.insert(knownLanguages)
     .values({ userId, language, level })
     .onConflictDoUpdate({
       target: [knownLanguages.userId, knownLanguages.language],
@@ -63,13 +61,14 @@ export async function removeKnownLanguage(
   userId: number,
   language: LanguageCode,
 ) {
-  db.delete(knownLanguages).where(isKnownLanguage(userId, language)).run();
+  const db = await getDb();
+  await db.delete(knownLanguages).where(isKnownLanguage(userId, language)).run();
 }
 
 /** The language the user is learning now, with a level for each skill. */
 export async function getLearningLanguage(user: User) {
-  await connection();
   if (!user.learningLanguage) return undefined;
+  const db = await getDb();
   return db
     .select()
     .from(learningLanguages)
@@ -82,14 +81,17 @@ export async function setLearningLanguage(
   userId: number,
   language: LanguageCode,
 ) {
-  db.transaction((tx) => {
-    const known = tx
-      .select()
-      .from(knownLanguages)
-      .where(isKnownLanguage(userId, language))
-      .get();
-    const level = known && known.level !== "native" ? known.level : "A1";
-    tx.insert(learningLanguages)
+  const db = await getDb();
+  const known = await db
+    .select()
+    .from(knownLanguages)
+    .where(isKnownLanguage(userId, language))
+    .get();
+  const level = known && known.level !== "native" ? known.level : "A1";
+  // D1 has no interactive transactions; a batch succeeds or fails as a whole.
+  await db.batch([
+    db
+      .insert(learningLanguages)
       .values({
         userId,
         language,
@@ -98,13 +100,12 @@ export async function setLearningLanguage(
         readingLevel: level,
         writingLevel: level,
       })
-      .onConflictDoNothing()
-      .run();
-    tx.update(users)
+      .onConflictDoNothing(),
+    db
+      .update(users)
       .set({ learningLanguage: language })
-      .where(eq(users.id, userId))
-      .run();
-  });
+      .where(eq(users.id, userId)),
+  ]);
 }
 
 export async function saveSkillLevels(
@@ -112,7 +113,8 @@ export async function saveSkillLevels(
   language: LanguageCode,
   levels: Record<`${Skill}Level`, CefrLevel>,
 ) {
-  db.update(learningLanguages)
+  const db = await getDb();
+  await db.update(learningLanguages)
     .set(levels)
     .where(isLearningLanguage(userId, language))
     .run();
@@ -133,7 +135,7 @@ function isLearningLanguage(userId: number, language: LanguageCode) {
 }
 
 export async function getMaterial(userId: number, skill: Skill, id: number) {
-  await connection();
+  const db = await getDb();
   return db
     .select()
     .from(materials)
@@ -148,7 +150,7 @@ export async function getMaterial(userId: number, skill: Skill, id: number) {
 }
 
 export async function getLatestMaterial(userId: number, skill: Skill) {
-  await connection();
+  const db = await getDb();
   return db
     .select()
     .from(materials)
@@ -158,7 +160,7 @@ export async function getLatestMaterial(userId: number, skill: Skill) {
 }
 
 export async function listMaterials(userId: number, limit = 100) {
-  await connection();
+  const db = await getDb();
   return db
     .select({
       id: materials.id,
@@ -183,7 +185,7 @@ export async function getRecentMaterials(
   skill: Skill,
   limit = 30,
 ) {
-  await connection();
+  const db = await getDb();
   return db
     .select({
       language: materials.language,
@@ -201,5 +203,6 @@ export async function getRecentMaterials(
 }
 
 export async function createMaterial(values: NewMaterial) {
+  const db = await getDb();
   return db.insert(materials).values(values).returning().get();
 }

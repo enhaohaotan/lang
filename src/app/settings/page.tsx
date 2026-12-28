@@ -23,8 +23,6 @@ import {
   isInterfaceLanguage,
 } from "@/types";
 
-export const instant = false;
-
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return { title: t.settings };
@@ -33,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsPage() {
   const { t } = await getI18n();
   return (
-    <div className="page pt-6 pb-20">
-      <h1 className="mb-10 text-[min(12vw,3.75rem)] leading-none font-bold md:text-8xl">{t.settings}</h1>
+    <div className="page pt-3 pb-12 md:pt-6 md:pb-20">
+      <h1 className="mb-4 text-[1.75rem] leading-[1.1] font-bold tracking-tight md:mb-10 md:text-8xl md:leading-none md:tracking-normal">{t.settings}</h1>
       <Settings />
     </div>
   );
@@ -61,7 +59,7 @@ async function Settings() {
   );
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-10 md:space-y-16">
       <Section title={t.learning}>
         <AutoSubmitForm action={setLearningLanguageAction}>
           <select
@@ -69,7 +67,7 @@ async function Settings() {
             name="language"
             aria-label={t.learning}
             defaultValue={user.learningLanguage ?? ""}
-            className="field h-16 text-3xl sm:text-4xl font-bold tracking-tight"
+            className="field h-12 text-2xl font-bold md:h-16 md:text-4xl tracking-tight"
           >
             {!learning && (
               <option value="" disabled>
@@ -86,7 +84,7 @@ async function Settings() {
         {learning && (
           <AutoSubmitForm
             action={saveSkillLevelsAction}
-            className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4"
+            className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 md:mt-8"
           >
             {SKILLS.map((skill) => {
               const name = `${skill}Level` as const;
@@ -129,11 +127,11 @@ async function Settings() {
               return (
                 <li
                   key={language}
-                  className="col-span-full grid min-h-13 grid-cols-subgrid items-center border-b border-rule"
+                  className="col-span-full grid min-h-11 grid-cols-subgrid md:min-h-13 items-center border-b border-rule"
                 >
                   {isInterfaceLanguage(language) ? (
                     <AutoSubmitForm action={setPreferredLanguageAction}>
-                      <label className={`flex min-h-13 cursor-pointer items-center border-s-4 ps-3 has-focus-visible:underline sm:text-xl ${
+                      <label className={`flex min-h-11 cursor-pointer md:min-h-13 items-center border-s-4 ps-3 has-focus-visible:underline sm:text-xl ${
                           preferred
                             ? "border-ink font-bold"
                             : "border-transparent"
@@ -183,7 +181,7 @@ async function Settings() {
           </ul>
         </div>
         {addable.length > 0 && (
-          <details key={addable.length} className="mt-4">
+          <details key={addable.length} className="mt-2 md:mt-4">
             <summary className="text-button flex w-fit cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden">
               {t.addLanguage}
             </summary>
@@ -223,7 +221,7 @@ async function Settings() {
                   <LevelOptions native={t.native} />
                 </select>
               </label>
-              <button className="button max-sm:col-span-2">{t.add}</button>
+              <button className="button max-sm:col-span-2 max-sm:justify-self-start">{t.add}</button>
             </form>
           </details>
         )}
@@ -246,8 +244,8 @@ function LevelOptions({ native }: { native: string }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-6 border-t-2 border-ink pt-4 lg:grid-cols-12">
-      <h2 className="text-xl font-bold lg:col-span-4">{title}</h2>
+    <section className="grid gap-3 border-t-2 border-ink pt-3 md:gap-6 md:pt-4 lg:grid-cols-12">
+      <h2 className="text-lg font-bold md:text-xl lg:col-span-4">{title}</h2>
       <div className="max-w-2xl lg:col-span-8">{children}</div>
     </section>
   );

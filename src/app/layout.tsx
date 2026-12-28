@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Nav } from "@/components/nav";
 import { getCurrentUser } from "@/db/queries";
 import { flagGradient } from "@/lib/flags";
@@ -11,8 +11,10 @@ export const metadata: Metadata = {
   description: "Listening, speaking, reading and writing material generated for your language and level.",
 };
 
-// Every page, down to `<html lang>`, depends on the user's preferred language.
-export const instant = false;
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#f3eddf",
+};
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { locale, t } = await getI18n();
@@ -20,15 +22,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={locale} dir={textDirection(locale)}>
       <body className="flex min-h-dvh flex-col">
-        {learningLanguage && (
-          <div
-            aria-hidden
-            className="h-1 shrink-0"
-            style={{ background: flagGradient(learningLanguage) }}
-          />
-        )}
-        <header className="page flex items-center justify-between gap-x-2 py-3">
-          <Nav t={t} />
+        {/* On phones the solid bar stays put and fills the status bar area. */}
+        <header className="pt-[env(safe-area-inset-top)] max-md:sticky max-md:top-0 max-md:z-10 max-md:bg-paper">
+          {learningLanguage && (
+            <div
+              aria-hidden
+              className="h-1"
+              style={{ background: flagGradient(learningLanguage) }}
+            />
+          )}
+          <div className="page flex items-center justify-between gap-x-2 py-3 max-md:py-1.5">
+            <Nav t={t} />
+          </div>
         </header>
         <main className="flex flex-1 flex-col">{children}</main>
       </body>

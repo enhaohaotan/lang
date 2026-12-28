@@ -5,8 +5,6 @@ import { formatDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
 import { MaterialMeta } from "@/components/material-view";
 
-export const instant = false;
-
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
   return { title: t.history };
@@ -15,8 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HistoryPage() {
   const { t } = await getI18n();
   return (
-    <div className="page pt-6 pb-20">
-      <h1 className="mb-10 text-[min(12vw,3.75rem)] leading-none font-bold md:text-8xl">{t.history}</h1>
+    <div className="page pt-3 pb-12 md:pt-6 md:pb-20">
+      <h1 className="mb-4 text-[1.75rem] leading-[1.1] font-bold tracking-tight md:mb-10 md:text-8xl md:leading-none md:tracking-normal">{t.history}</h1>
       <MaterialList />
     </div>
   );
@@ -43,18 +41,18 @@ async function MaterialList() {
         <li key={item.id} className="border-b border-rule">
           <Link
             href={`/${item.skill}?id=${item.id}`}
-            className="group grid grid-cols-1 items-baseline gap-x-4 py-4 md:grid-cols-[8rem_1fr_22rem_7rem]"
+            className="group grid grid-cols-[1fr_auto] items-baseline gap-x-4 py-3 md:py-4 md:grid-cols-[8rem_1fr_22rem_7rem]"
           >
             <span className="text-sm md:text-base">
               {t[item.skill]}
             </span>
-            <span dir="auto" lang={item.language} className="text-xl font-bold decoration-2 underline-offset-4 group-hover:underline">
+            <span dir="auto" lang={item.language} className="text-lg leading-snug font-bold decoration-2 max-md:col-span-2 md:text-xl underline-offset-4 group-hover:underline">
               {item.title}
             </span>
-            <span className="text-sm">
+            <span className="text-sm max-md:col-span-2">
               <MaterialMeta material={item} />
             </span>
-            <span className="text-sm tabular-nums md:text-end">
+            <span className="text-sm tabular-nums max-md:col-start-2 max-md:row-start-1 md:text-end">
               {formatDate(item.createdAt, locale)}
             </span>
           </Link>

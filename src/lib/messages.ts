@@ -36,6 +36,7 @@ const en = {
   generationFailed: "Generation failed and nothing was saved. Try again.",
   pageNotFound: "Page not found",
   menu: "Menu",
+  ancientGreek: "Ancient Greek",
   genres: {
     dialogue: "Dialogue",
     interview: "Interview",
@@ -101,6 +102,7 @@ const zh: Messages = {
   generationFailed: "生成失败，内容未保存，请重试。",
   pageNotFound: "找不到页面",
   menu: "菜单",
+  ancientGreek: "古希腊语",
   genres: {
     dialogue: "对话",
     interview: "采访",
@@ -164,6 +166,7 @@ const da: Messages = {
   generationFailed: "Genereringen mislykkedes, og intet blev gemt. Prøv igen.",
   pageNotFound: "Siden blev ikke fundet",
   menu: "Menu",
+  ancientGreek: "Oldgræsk",
   genres: {
     dialogue: "Dialog",
     interview: "Interview",
@@ -227,6 +230,7 @@ const de: Messages = {
   generationFailed: "Generieren fehlgeschlagen, nichts wurde gespeichert. Versuche es erneut.",
   pageNotFound: "Seite nicht gefunden",
   menu: "Menü",
+  ancientGreek: "Altgriechisch",
   genres: {
     dialogue: "Dialog",
     interview: "Interview",
@@ -290,6 +294,7 @@ const es: Messages = {
   generationFailed: "No se pudo generar y no se guardó nada. Inténtalo de nuevo.",
   pageNotFound: "Página no encontrada",
   menu: "Menú",
+  ancientGreek: "Griego antiguo",
   genres: {
     dialogue: "Diálogo",
     interview: "Entrevista",
@@ -353,6 +358,7 @@ const fr: Messages = {
   generationFailed: "La génération a échoué et rien n’a été enregistré. Réessayez.",
   pageNotFound: "Page introuvable",
   menu: "Menu",
+  ancientGreek: "Grec ancien",
   genres: {
     dialogue: "Dialogue",
     interview: "Interview",
@@ -416,6 +422,7 @@ const it: Messages = {
   generationFailed: "Generazione non riuscita, nulla è stato salvato. Riprova.",
   pageNotFound: "Pagina non trovata",
   menu: "Menu",
+  ancientGreek: "Greco antico",
   genres: {
     dialogue: "Dialogo",
     interview: "Intervista",
@@ -479,6 +486,7 @@ const ja: Messages = {
   generationFailed: "生成に失敗し、何も保存されませんでした。もう一度お試しください。",
   pageNotFound: "ページが見つかりません",
   menu: "メニュー",
+  ancientGreek: "古代ギリシャ語",
   genres: {
     dialogue: "会話",
     interview: "インタビュー",
@@ -542,6 +550,7 @@ const ko: Messages = {
   generationFailed: "생성에 실패하여 저장된 내용이 없습니다. 다시 시도하세요.",
   pageNotFound: "페이지를 찾을 수 없습니다",
   menu: "메뉴",
+  ancientGreek: "고대 그리스어",
   genres: {
     dialogue: "대화",
     interview: "인터뷰",
@@ -605,6 +614,7 @@ const pt: Messages = {
   generationFailed: "A geração falhou e nada foi guardado. Tente novamente.",
   pageNotFound: "Página não encontrada",
   menu: "Menu",
+  ancientGreek: "Grego arcaico",
   genres: {
     dialogue: "Diálogo",
     interview: "Entrevista",
@@ -668,6 +678,7 @@ const ru: Messages = {
   generationFailed: "Не удалось создать материал, ничего не сохранено. Попробуйте ещё раз.",
   pageNotFound: "Страница не найдена",
   menu: "Меню",
+  ancientGreek: "Древнегреческий",
   genres: {
     dialogue: "Диалог",
     interview: "Интервью",
@@ -731,6 +742,7 @@ const uk: Messages = {
   generationFailed: "Не вдалося створити матеріал, нічого не збережено. Спробуйте ще раз.",
   pageNotFound: "Сторінку не знайдено",
   menu: "Меню",
+  ancientGreek: "Давньогрецька",
   genres: {
     dialogue: "Діалог",
     interview: "Інтерв’ю",
@@ -794,6 +806,7 @@ const ar: Messages = {
   generationFailed: "فشل الإنشاء ولم يُحفظ شيء. حاول مرة أخرى.",
   pageNotFound: "الصفحة غير موجودة",
   menu: "القائمة",
+  ancientGreek: "اليونانية القديمة",
   genres: {
     dialogue: "حوار",
     interview: "مقابلة",
@@ -857,6 +870,7 @@ const nl: Messages = {
   generationFailed: "Genereren is mislukt en er is niets opgeslagen. Probeer het opnieuw.",
   pageNotFound: "Pagina niet gevonden",
   menu: "Menu",
+  ancientGreek: "Oudgrieks",
   genres: {
     dialogue: "Dialoog",
     interview: "Interview",
@@ -920,6 +934,7 @@ const sv: Messages = {
   generationFailed: "Genereringen misslyckades och inget sparades. Försök igen.",
   pageNotFound: "Sidan hittades inte",
   menu: "Meny",
+  ancientGreek: "Forngrekiska",
   genres: {
     dialogue: "Dialog",
     interview: "Intervju",
@@ -983,6 +998,7 @@ const nb: Messages = {
   generationFailed: "Genereringen mislyktes, og ingenting ble lagret. Prøv igjen.",
   pageNotFound: "Fant ikke siden",
   menu: "Meny",
+  ancientGreek: "Gammelgresk",
   genres: {
     dialogue: "Dialog",
     interview: "Intervju",
@@ -1046,6 +1062,7 @@ const fi: Messages = {
   generationFailed: "Luominen epäonnistui, eikä mitään tallennettu. Yritä uudelleen.",
   pageNotFound: "Sivua ei löytynyt",
   menu: "Valikko",
+  ancientGreek: "Muinaiskreikka",
   genres: {
     dialogue: "Vuoropuhelu",
     interview: "Haastattelu",
@@ -1109,6 +1126,7 @@ const pl: Messages = {
   generationFailed: "Generowanie nie powiodło się i nic nie zapisano. Spróbuj ponownie.",
   pageNotFound: "Nie znaleziono strony",
   menu: "Menu",
+  ancientGreek: "Starogrecki",
   genres: {
     dialogue: "Dialog",
     interview: "Wywiad",
@@ -1172,6 +1190,7 @@ const cs: Messages = {
   generationFailed: "Vytvoření se nezdařilo a nic nebylo uloženo. Zkuste to znovu.",
   pageNotFound: "Stránka nenalezena",
   menu: "Nabídka",
+  ancientGreek: "Starořečtina",
   genres: {
     dialogue: "Dialog",
     interview: "Rozhovor",
@@ -1235,6 +1254,7 @@ const hu: Messages = {
   generationFailed: "A létrehozás nem sikerült, semmi sem lett elmentve. Próbáld újra.",
   pageNotFound: "Az oldal nem található",
   menu: "Menü",
+  ancientGreek: "Ógörög",
   genres: {
     dialogue: "Párbeszéd",
     interview: "Interjú",
@@ -1298,6 +1318,7 @@ const ro: Messages = {
   generationFailed: "Generarea a eșuat și nu s-a salvat nimic. Încearcă din nou.",
   pageNotFound: "Pagina nu a fost găsită",
   menu: "Meniu",
+  ancientGreek: "Greacă veche",
   genres: {
     dialogue: "Dialog",
     interview: "Interviu",
@@ -1361,6 +1382,7 @@ const el: Messages = {
   generationFailed: "Η δημιουργία απέτυχε και δεν αποθηκεύτηκε τίποτα. Δοκιμάστε ξανά.",
   pageNotFound: "Η σελίδα δεν βρέθηκε",
   menu: "Μενού",
+  ancientGreek: "Αρχαία Ελληνικά",
   genres: {
     dialogue: "Διάλογος",
     interview: "Συνέντευξη",

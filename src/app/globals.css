@@ -42,7 +42,7 @@
 
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-[88rem] px-5 md:px-10;
+    @apply mx-auto w-full max-w-[88rem] px-[max(1.25rem,env(safe-area-inset-left))] md:px-10;
   }
 
   .field {

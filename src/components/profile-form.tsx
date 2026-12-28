@@ -16,7 +16,7 @@ export function ProfileForm({
   const [state, action, pending] = useActionState(updateProfileAction, {});
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="space-y-4 md:space-y-6">
       <p className="text-muted">{email}</p>
       <label className="block text-sm font-bold">
         {t.name}
