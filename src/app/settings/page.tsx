@@ -74,7 +74,7 @@ async function Settings() {
             className="field h-12 text-2xl font-bold md:h-16 md:text-4xl tracking-tight"
           >
             {!learning && (
-              <option value="" disabled>
+              <option value="" disabled hidden>
                 {t.choose}
               </option>
             )}
