@@ -7,6 +7,11 @@
   "routes": [{ "pattern": "lang.tanenhao.com", "custom_domain": true }],
   "workers_dev": false,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Not secret: they identify the Cloudflare Access application.
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "https://quiet-resonance-6731.cloudflareaccess.com",
+    "ACCESS_AUD": "45e3e636c212e588c65e447f9e82cb00b8ab1b34bdde5ede29818958538ec501"
+  },
   "d1_databases": [
     {
       "binding": "DB",

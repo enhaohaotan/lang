@@ -1,6 +1,8 @@
 import "server-only";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { requireAccess } from "@/lib/access";
 import type {
+  AiModel,
   CefrLevel,
   InterfaceLanguage,
   LanguageCode,
@@ -9,6 +11,7 @@ import type {
 } from "@/types";
 import { getDb } from "./client";
 import {
+  aiSettings,
   knownLanguages,
   learningLanguages,
   materials,
@@ -17,12 +20,40 @@ import {
   type User,
 } from "./schema";
 
-/** The MVP has no sign-in: the first (seeded) user is the current user. */
+/** The user with the signed-in email, created on their first visit. */
 export async function getCurrentUser() {
+  const email = await requireAccess();
   const db = await getDb();
-  const user = await db.select().from(users).orderBy(asc(users.id)).get();
-  if (!user) throw new Error("No user found. Run `npm run db:setup` first.");
+  const findUser = () =>
+    db.select().from(users).where(eq(users.email, email)).get();
+
+  let user = await findUser();
+  if (!user) {
+    await createUser(email);
+    user = await findUser();
+  }
+  if (!user) throw new Error("The user could not be created.");
   return user;
+}
+
+/** Safe to run twice: the layout and the page load the user in parallel. */
+async function createUser(email: string) {
+  const db = await getDb();
+  await db.batch([
+    db
+      .insert(users)
+      .values({ name: email.split("@")[0], email, preferredLanguage: "en" })
+      .onConflictDoNothing(),
+    // The preferred language is always one of the known languages.
+    db
+      .insert(knownLanguages)
+      .values({
+        userId: sql`(select ${users.id} from ${users} where ${users.email} = ${email})`,
+        language: "en",
+        level: "native",
+      })
+      .onConflictDoNothing(),
+  ]);
 }
 
 export async function updateUser(
@@ -205,4 +236,30 @@ export async function getRecentMaterials(
 export async function createMaterial(values: NewMaterial) {
   const db = await getDb();
   return db.insert(materials).values(values).returning().get();
+}
+
+export async function getAiSettings(userId: number) {
+  const db = await getDb();
+  return db
+    .select()
+    .from(aiSettings)
+    .where(eq(aiSettings.userId, userId))
+    .get();
+}
+
+export async function saveAiSettings(
+  userId: number,
+  values: { model: AiModel; encryptedKey: string; keyLast4: string },
+) {
+  const db = await getDb();
+  await db
+    .insert(aiSettings)
+    .values({ userId, ...values })
+    .onConflictDoUpdate({ target: aiSettings.userId, set: values })
+    .run();
+}
+
+export async function removeAiSettings(userId: number) {
+  const db = await getDb();
+  await db.delete(aiSettings).where(eq(aiSettings.userId, userId)).run();
 }

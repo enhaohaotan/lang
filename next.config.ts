@@ -2,6 +2,8 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The dev log would print Server Action arguments, including the API key.
+  logging: { serverFunctions: false },
   turbopack: {
     rules: {
       "*.css": {

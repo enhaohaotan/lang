@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
+  removeAiSettingsAction,
   removeKnownLanguageAction,
   saveKnownLanguageAction,
   saveSkillLevelsAction,
   setLearningLanguageAction,
   setPreferredLanguageAction,
+  updateProfileAction,
 } from "@/app/actions";
+import { AiSettingsForm } from "@/components/ai-settings-form";
 import { AutoSubmitForm } from "@/components/auto-submit-form";
-import { ProfileForm } from "@/components/profile-form";
 import {
+  getAiSettings,
   getCurrentUser,
   getKnownLanguages,
   getLearningLanguage,
@@ -42,6 +45,7 @@ async function Settings() {
   const user = await getCurrentUser();
   const { locale, t } = await getI18n();
   const learning = await getLearningLanguage(user);
+  const ai = await getAiSettings(user.id);
   const isPreferred = (row: { language: string }) =>
     row.language === user.preferredLanguage;
   // Preferred language first, then by level from high to low, then by name.
@@ -227,8 +231,39 @@ async function Settings() {
         )}
       </Section>
 
+      <Section title="OpenAI">
+        <AiSettingsForm model={ai?.model} keyLast4={ai?.keyLast4} t={t} />
+        {ai && (
+          <form action={removeAiSettingsAction} className="mt-2">
+            <button className="text-button">{t.removeKey}</button>
+          </form>
+        )}
+      </Section>
+
       <Section title={t.profile}>
-        <ProfileForm name={user.name} email={user.email} t={t} />
+        <p className="mb-4 break-words text-muted md:mb-6">{user.email}</p>
+        <AutoSubmitForm action={updateProfileAction}>
+          <label className="block text-sm font-bold">
+            {t.name}
+            <input
+              key={user.name}
+              type="text"
+              name="name"
+              required
+              pattern=".*\S.*"
+              maxLength={60}
+              defaultValue={user.name}
+              className="field font-normal"
+            />
+          </label>
+        </AutoSubmitForm>
+        {/* Served by Cloudflare Access, so it does not exist in `next dev`. */}
+        <a
+          href="/cdn-cgi/access/logout"
+          className="button mt-4 inline-flex items-center hover:bg-muted md:mt-6"
+        >
+          {t.logOut}
+        </a>
       </Section>
     </div>
   );

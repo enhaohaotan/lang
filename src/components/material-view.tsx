@@ -36,7 +36,7 @@ export async function MaterialView({ material }: { material: Material }) {
       </p>
       <div
         lang={language}
-        className="mt-4 border-t-2 border-ink pt-4 font-serif text-[1.0625rem] leading-normal whitespace-pre-line md:mt-8 md:pt-8 md:text-xl md:leading-relaxed"
+        className="mt-4 border-t-2 border-ink pt-4 text-[1.0625rem] leading-normal whitespace-pre-line md:mt-8 md:pt-8 md:text-xl md:leading-relaxed"
       >
         <div className="max-w-[62ch]">{material.content.text}</div>
       </div>

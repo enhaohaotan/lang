@@ -7,6 +7,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 import type { MaterialContent } from "@/lib/schemas";
 import {
+  AI_MODELS,
   CEFR_LEVELS,
   INTERFACE_LANGUAGES,
   LANGUAGE_CODES,
@@ -73,6 +74,17 @@ export const learningLanguages = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.language] })],
 );
+
+/** A row exists only while the user has an API key saved. */
+export const aiSettings = sqliteTable("ai_settings", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  model: text("model", { enum: AI_MODELS }).notNull(),
+  encryptedKey: text("encrypted_key").notNull(),
+  /** Shown in Settings to tell keys apart. */
+  keyLast4: text("key_last4").notNull(),
+});
 
 export const materials = sqliteTable(
   "materials",

@@ -1,6 +1,11 @@
 import { GenerateForm } from "@/components/generate-form";
 import { MaterialView } from "@/components/material-view";
-import { getCurrentUser, getLatestMaterial, getMaterial } from "@/db/queries";
+import {
+  getAiSettings,
+  getCurrentUser,
+  getLatestMaterial,
+  getMaterial,
+} from "@/db/queries";
 import { getI18n } from "@/lib/i18n";
 import type { Skill } from "@/types";
 
@@ -15,6 +20,7 @@ export async function SkillPage({
   const { id } = await searchParams;
   const { t } = await getI18n();
   const user = await getCurrentUser();
+  const hasKey = Boolean(await getAiSettings(user.id));
   const material =
     id === undefined
       ? await getLatestMaterial(user.id, skill)
@@ -31,7 +37,7 @@ export async function SkillPage({
         </p>
       )}
       <div className="mt-8 md:mt-12">
-        <GenerateForm skill={skill} t={t} />
+        <GenerateForm skill={skill} hasKey={hasKey} t={t} />
       </div>
     </div>
   );

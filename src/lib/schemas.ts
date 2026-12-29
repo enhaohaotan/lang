@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  AI_MODELS,
   CEFR_LEVELS,
   GENRES,
   INTERFACE_LANGUAGES,
@@ -58,4 +59,10 @@ export const knownLanguageInputSchema = languageInputSchema.extend({
 
 export const profileInputSchema = z.object({
   name: z.string().trim().min(1).max(60),
+});
+
+/** An empty key keeps the saved one. */
+export const aiSettingsInputSchema = z.object({
+  apiKey: z.string().trim().max(500),
+  model: z.enum(AI_MODELS),
 });

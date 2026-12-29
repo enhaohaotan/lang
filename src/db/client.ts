@@ -1,11 +1,11 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
-import { connection } from "next/server";
+import { requireAccess } from "@/lib/access";
 import * as schema from "./schema";
 
-/** Waits for a real request first, so queries stay out of the prerender. */
+/** All data goes through here, so this is where access is checked. */
 export async function getDb() {
-  await connection();
+  await requireAccess();
   return drizzle(getCloudflareContext().env.DB, { schema });
 }

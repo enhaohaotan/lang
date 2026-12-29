@@ -77,3 +77,26 @@ export const isInterfaceLanguage = (
 export const INTERFACE_LANGUAGES = LANGUAGE_CODES.filter(
   isInterfaceLanguage,
 ) as [InterfaceLanguage, ...InterfaceLanguage[]];
+
+/** OpenAI models offered in Settings. All support structured outputs. */
+export const AI_MODELS = [
+  "gpt-6.3-astra",
+  "gpt-6.2-sol",
+  "gpt-6.1-terra",
+  "gpt-6-luna",
+] as const;
+export type AiModel = (typeof AI_MODELS)[number];
+
+/**
+ * US dollars per 1M tokens, checked in December 2026:
+ * https://developers.openai.com/api/docs/pricing
+ */
+export const AI_MODEL_PRICES: Record<
+  AiModel,
+  { input: string; output: string }
+> = {
+  "gpt-6.3-astra": { input: "$8", output: "$40" },
+  "gpt-6.2-sol": { input: "$2", output: "$10" },
+  "gpt-6.1-terra": { input: "$1", output: "$5" },
+  "gpt-6-luna": { input: "$0.10", output: "$0.50" },
+};

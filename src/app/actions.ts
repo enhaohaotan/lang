@@ -4,19 +4,24 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   createMaterial,
+  getAiSettings,
   getCurrentUser,
   getKnownLanguages,
   getLearningLanguage,
   getRecentMaterials,
+  removeAiSettings,
   removeKnownLanguage,
+  saveAiSettings,
   saveKnownLanguage,
   saveSkillLevels,
   setLearningLanguage,
   updateUser,
 } from "@/db/queries";
-import { generateMaterial } from "@/lib/ai";
+import { aiErrorMessage, checkCredentials, generateMaterial } from "@/lib/ai";
+import { decrypt, encrypt } from "@/lib/crypto";
 import { getI18n } from "@/lib/i18n";
 import {
+  aiSettingsInputSchema,
   generateInputSchema,
   knownLanguageInputSchema,
   languageInputSchema,
@@ -42,6 +47,9 @@ export async function generateAction(
     return { error: t.chooseLearning };
   }
 
+  const ai = await getAiSettings(user.id);
+  if (!ai) return { error: t.addKeyFirst };
+
   const { language } = learning;
   const level = learning[`${skill}Level`];
 
@@ -54,7 +62,10 @@ export async function generateAction(
 
   let id: number;
   try {
-    const generated = await generateMaterial(skill, prompt);
+    const generated = await generateMaterial(skill, prompt, {
+      model: ai.model,
+      apiKey: await decrypt(ai.encryptedKey),
+    });
     const material = await createMaterial({
       userId: user.id,
       language,
@@ -64,8 +75,7 @@ export async function generateAction(
     });
     id = material.id;
   } catch (error) {
-    console.error("Material generation failed", error);
-    return { error: t.generationFailed };
+    return { error: t[aiErrorMessage(error) ?? "generationFailed"] };
   }
 
   revalidatePath("/", "layout");
@@ -117,19 +127,44 @@ export async function setPreferredLanguageAction(formData: FormData) {
   revalidatePath("/", "layout");
 }
 
-export async function updateProfileAction(
+export async function updateProfileAction(formData: FormData) {
+  const values = profileInputSchema.parse(Object.fromEntries(formData));
+  const user = await getCurrentUser();
+  await updateUser(user.id, values);
+  revalidatePath("/", "layout");
+}
+
+export async function saveAiSettingsAction(
   _state: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const input = profileInputSchema.safeParse(Object.fromEntries(formData));
-  if (!input.success) {
-    const { t } = await getI18n();
-    const tooLong = input.error.issues[0].code === "too_big";
-    return { error: tooLong ? t.nameTooLong : t.enterName };
+  const input = aiSettingsInputSchema.parse(Object.fromEntries(formData));
+  const { model } = input;
+  const user = await getCurrentUser();
+  const { t } = await getI18n();
+
+  try {
+    const saved = await getAiSettings(user.id);
+    const apiKey =
+      input.apiKey || (saved && (await decrypt(saved.encryptedKey)));
+    if (!apiKey) return { error: t.keyRejected };
+
+    await checkCredentials({ apiKey, model });
+    await saveAiSettings(user.id, {
+      model,
+      encryptedKey: await encrypt(apiKey),
+      keyLast4: apiKey.slice(-4),
+    });
+  } catch (error) {
+    return { error: t[aiErrorMessage(error) ?? "keyCheckFailed"] };
   }
 
-  const user = await getCurrentUser();
-  await updateUser(user.id, input.data);
-  revalidatePath("/", "layout");
+  revalidatePath("/settings");
   return { saved: true };
+}
+
+export async function removeAiSettingsAction() {
+  const user = await getCurrentUser();
+  await removeAiSettings(user.id);
+  revalidatePath("/settings");
 }

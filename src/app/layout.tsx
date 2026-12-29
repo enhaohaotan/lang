@@ -13,7 +13,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#f3eddf",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3eddf" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+  ],
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

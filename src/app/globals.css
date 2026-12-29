@@ -11,14 +11,30 @@
   --font-sans:
     "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --font-serif:
-    Charter, "Bitstream Charter", Georgia, "Songti SC", "Noto Serif SC", serif;
 }
 
 @layer base {
+  :root {
+    color-scheme: light dark;
+    --dots: rgb(55 42 28 / 0.055);
+  }
+
+  /* Follows the system setting. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-paper: #111111;
+      --color-ink: #f3eddf;
+      --color-muted: #a39c8f;
+      --color-rule: #35322d;
+      --color-hover: #292622;
+      --color-alert: #ff6b5e;
+      --dots: rgb(243 237 223 / 0.045);
+    }
+  }
+
   body {
     /* Fine dots, like the print grain of old paper. */
-    background: radial-gradient(rgb(55 42 28 / 0.055) 0.6px, transparent 0.8px)
+    background: radial-gradient(var(--dots) 0.6px, transparent 0.8px)
       0 0 / 5px 5px var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);

@@ -6,13 +6,14 @@ A prompt-driven AI language learning app. Next.js App Router, TypeScript, SQLite
 
 ```bash
 npm install
-npm run db:setup
+echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" > .dev.vars
+npm run db:push
 npm run dev
 ```
 
-The app runs in mock mode by default: it returns the fixed English samples in `src/lib/mock.ts` and prints the assembled prompt to the server log.
+Materials can be generated once an OpenAI API key is saved in Settings. Every generation is a real, paid request, also in development.
 
-To send real requests, copy `.env.example` to `.env.local` and set `AI_MODE=live`, `OPENAI_API_KEY` and `OPENAI_MODEL`.
+The API key is encrypted with `ENCRYPTION_KEY` before it is stored, and only its last four characters are shown again. Losing `ENCRYPTION_KEY` means entering the API key again.
 
 ## Data flow
 
@@ -22,9 +23,9 @@ To send real requests, copy `.env.example` to `.env.local` and set `AI_MODE=live
 
 - `src/app`: pages and Server Actions
 - `src/components`: forms, navigation and the material view
-- `src/db`: schema, client, queries and seed data
+- `src/db`: schema, client and queries
 - `src/prompts`: shared parts in `shared.ts`, plus one file per skill
-- `src/lib`: AI call, mock data, Zod schemas and interface text
+- `src/lib`: AI call, sign-in check, encryption, Zod schemas and interface text
 - `src/types`: skills, genres, topics, levels and languages
 
 ## Languages
@@ -39,4 +40,8 @@ After changing `src/db/schema.ts`, run `npm run db:push` to update the local dat
 
 `npm run preview` runs the production build locally in the Workers runtime. `npm run deploy` publishes it to Cloudflare.
 
-There is no sign-in yet: the current user is the first user in the database.
+The deployed Worker needs its own key: `openssl rand -base64 32 | npx wrangler secret put ENCRYPTION_KEY`.
+
+Cloudflare Access handles sign-in and decides who gets in. Production builds, including `npm run preview`, also check the Access token on every request (`src/lib/access.ts`), using `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `wrangler.jsonc`. `next dev` skips the check. There, `demo@example.com` is signed in.
+
+The signed-in email decides the current user. Each user has their own languages, materials and API key, and a new user is created on the first visit.
