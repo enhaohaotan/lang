@@ -43,12 +43,8 @@ export async function generateAction(
   const user = await getCurrentUser();
   const { t } = await getI18n();
   const learning = await getLearningLanguage(user);
-  if (!learning) {
-    return { error: t.chooseLearning };
-  }
-
   const ai = await getAiSettings(user.id);
-  if (!ai) return { error: t.addKeyFirst };
+  if (!learning || !ai) return { error: t.setUpFirst };
 
   const { language } = learning;
   const level = learning[`${skill}Level`];

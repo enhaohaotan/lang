@@ -8,11 +8,11 @@ import type { Skill } from "@/types";
 
 export function GenerateForm({
   skill,
-  hasKey,
+  ready,
   t,
 }: {
   skill: Skill;
-  hasKey: boolean;
+  ready: boolean;
   t: Messages;
 }) {
   const [state, action, pending] = useActionState(generateAction, {});
@@ -20,13 +20,13 @@ export function GenerateForm({
   return (
     <form action={action}>
       <input type="hidden" name="skill" value={skill} />
-      <button disabled={pending || !hasKey} className="button">
+      <button disabled={pending || !ready} className="button">
         {pending ? t.generating : t.generate}
       </button>
-      {!hasKey && (
+      {!ready && (
         <p className="mt-3 text-sm">
           <Link href="/settings" className="underline underline-offset-4">
-            {t.addKeyFirst}
+            {t.setUpFirst}
           </Link>
         </p>
       )}

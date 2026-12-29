@@ -20,7 +20,9 @@ export async function SkillPage({
   const { id } = await searchParams;
   const { t } = await getI18n();
   const user = await getCurrentUser();
-  const hasKey = Boolean(await getAiSettings(user.id));
+  const ready = Boolean(
+    user.learningLanguage && (await getAiSettings(user.id)),
+  );
   const material =
     id === undefined
       ? await getLatestMaterial(user.id, skill)
@@ -37,7 +39,7 @@ export async function SkillPage({
         </p>
       )}
       <div className="mt-8 md:mt-12">
-        <GenerateForm skill={skill} hasKey={hasKey} t={t} />
+        <GenerateForm skill={skill} ready={ready} t={t} />
       </div>
     </div>
   );
