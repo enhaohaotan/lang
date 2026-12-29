@@ -26,33 +26,36 @@ export function AiSettingsForm({
         onReset={() => setSelected(model)}
         className="space-y-4 md:space-y-6"
       >
-        <div className="relative">
+        {keyLast4 ? (
+          <div>
+            <p className="text-sm font-bold">{t.apiKey}</p>
+            <div className="field flex cursor-default items-center justify-between">
+              <span dir="ltr" className="text-muted">sk-…{keyLast4}</span>
+              {/* Belongs to the form below, so Enter never removes the key. */}
+              <button
+                form="remove-key"
+                aria-label={t.removeKey}
+                className="text-button"
+              >
+                {t.remove}
+              </button>
+            </div>
+          </div>
+        ) : (
           <label className="block text-sm font-bold">
             {t.apiKey}
             <input
               name="apiKey"
               type="password"
-              required={!keyLast4}
+              required
               maxLength={500}
-              placeholder={keyLast4 ? `sk-…${keyLast4}` : "sk-…"}
+              placeholder="sk-…"
               autoComplete="off"
               spellCheck={false}
-              className={`field font-normal ${
-                keyLast4 ? "pe-28 placeholder:text-ink" : ""
-              }`}
+              className="field font-normal"
             />
           </label>
-          {keyLast4 && (
-            // Belongs to the form below, so Enter in the field never removes the key.
-            <button
-              form="remove-key"
-              aria-label={t.removeKey}
-              className="text-button absolute end-0 bottom-0"
-            >
-              {t.remove}
-            </button>
-          )}
-        </div>
+        )}
         <div>
           <label className="block text-sm font-bold">
             {t.model}

@@ -224,7 +224,13 @@ async function Settings() {
       </Section>
 
       <Section title="OpenAI">
-        <AiSettingsForm model={ai?.model} keyLast4={ai?.keyLast4} t={t} />
+        <AiSettingsForm
+          // Starts afresh, without old messages, when the key changes.
+          key={ai?.keyLast4}
+          model={ai?.model}
+          keyLast4={ai?.keyLast4}
+          t={t}
+        />
       </Section>
 
       <Section title={t.profile}>

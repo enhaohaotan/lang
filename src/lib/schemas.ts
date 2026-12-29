@@ -63,6 +63,7 @@ export const profileInputSchema = z.object({
 
 /** An empty key keeps the saved one. */
 export const aiSettingsInputSchema = z.object({
-  apiKey: z.string().trim().max(500),
+  /** Left out when only the model changes. */
+  apiKey: z.string().trim().max(500).optional(),
   model: z.enum(AI_MODELS),
 });
