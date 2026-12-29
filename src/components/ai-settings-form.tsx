@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveAiSettingsAction } from "@/app/actions";
+import { removeAiSettingsAction, saveAiSettingsAction } from "@/app/actions";
 import type { Messages } from "@/lib/messages";
 import { AI_MODEL_PRICES, AI_MODELS, type AiModel } from "@/types";
 
@@ -19,56 +19,73 @@ export function AiSettingsForm({
   const price = AI_MODEL_PRICES[selected];
 
   return (
-    <form
-      action={action}
-      // React resets the form after each save, so the price follows it.
-      onReset={() => setSelected(model)}
-      className="space-y-4 md:space-y-6"
-    >
-      <label className="block text-sm font-bold">
-        {t.apiKey}
-        <input
-          name="apiKey"
-          type="password"
-          required={!keyLast4}
-          maxLength={500}
-          placeholder={keyLast4 ? `••••${keyLast4}` : "sk-…"}
-          autoComplete="off"
-          spellCheck={false}
-          className="field font-normal"
-        />
-      </label>
-      <div>
-        <label className="block text-sm font-bold">
-          {t.model}
-          <select
-            key={model}
-            name="model"
-            defaultValue={model}
-            onChange={(event) => setSelected(event.target.value as AiModel)}
-            className="field font-normal"
-          >
-            {AI_MODELS.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </label>
-        <p className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted">
-          <span>
-            {t.input} {price.input}
-          </span>
-          <span>
-            {t.output} {price.output}
-          </span>
-          <span className="ms-auto">{t.perMillionTokens}</span>
+    <>
+      <form
+        action={action}
+        // React resets the form after each save, so the price follows it.
+        onReset={() => setSelected(model)}
+        className="space-y-4 md:space-y-6"
+      >
+        <div className="relative">
+          <label className="block text-sm font-bold">
+            {t.apiKey}
+            <input
+              name="apiKey"
+              type="password"
+              required={!keyLast4}
+              maxLength={500}
+              placeholder={keyLast4 ? `sk-…${keyLast4}` : "sk-…"}
+              autoComplete="off"
+              spellCheck={false}
+              className={`field font-normal ${
+                keyLast4 ? "pe-28 placeholder:text-ink" : ""
+              }`}
+            />
+          </label>
+          {keyLast4 && (
+            // Belongs to the form below, so Enter in the field never removes the key.
+            <button
+              form="remove-key"
+              aria-label={t.removeKey}
+              className="text-button absolute end-0 bottom-0"
+            >
+              {t.remove}
+            </button>
+          )}
+        </div>
+        <div>
+          <label className="block text-sm font-bold">
+            {t.model}
+            <select
+              key={model}
+              name="model"
+              defaultValue={model}
+              onChange={(event) => setSelected(event.target.value as AiModel)}
+              className="field font-normal"
+            >
+              {AI_MODELS.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+          <p className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted">
+            <span>
+              {t.input} {price.input}
+            </span>
+            <span>
+              {t.output} {price.output}
+            </span>
+            <span className="ms-auto">{t.perMillionTokens}</span>
+          </p>
+        </div>
+        <button disabled={pending} className="button">
+          {pending ? t.saving : t.saveKey}
+        </button>
+        <p role="status" className="text-sm empty:hidden">
+          {state.error ?? (state.saved && keyLast4 && !pending ? t.keySaved : null)}
         </p>
-      </div>
-      <button disabled={pending} className="button">
-        {pending ? t.saving : t.saveKey}
-      </button>
-      <p role="status" className="text-sm empty:hidden">
-        {state.error ?? (state.saved && keyLast4 && !pending ? t.keySaved : null)}
-      </p>
-    </form>
+      </form>
+      <form id="remove-key" action={removeAiSettingsAction} />
+    </>
   );
 }

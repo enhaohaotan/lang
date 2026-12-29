@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  removeAiSettingsAction,
   removeKnownLanguageAction,
   saveKnownLanguageAction,
   saveSkillLevelsAction,
@@ -117,14 +116,7 @@ async function Settings() {
       </Section>
 
       <Section title={t.known}>
-        <div className="grid grid-cols-[1fr_auto_2rem] gap-x-3 sm:gap-x-6">
-          <div
-            aria-hidden
-            className="col-span-full grid grid-cols-subgrid border-b border-rule pb-2 text-sm text-muted"
-          >
-            <span className="ps-4">{t.preferred}</span>
-            <span>{t.level}</span>
-          </div>
+        <div className="grid grid-cols-[1fr_auto_2rem] gap-x-3 border-t border-rule sm:gap-x-6">
           <ul className="contents">
             {known.map(({ language, level, name }) => {
               const preferred = isPreferred({ language });
@@ -233,11 +225,6 @@ async function Settings() {
 
       <Section title="OpenAI">
         <AiSettingsForm model={ai?.model} keyLast4={ai?.keyLast4} t={t} />
-        {ai && (
-          <form action={removeAiSettingsAction} className="mt-2">
-            <button className="text-button">{t.removeKey}</button>
-          </form>
-        )}
       </Section>
 
       <Section title={t.profile}>
