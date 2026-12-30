@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { AnswersProvider } from "@/components/answers";
+import { GenerationProvider } from "@/components/generation";
 import { Nav } from "@/components/nav";
 import { getCurrentUser } from "@/db/queries";
 import { flagGradient } from "@/lib/flags";
@@ -38,7 +40,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Nav t={t} />
           </div>
         </header>
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main className="flex flex-1 flex-col">
+          <GenerationProvider t={t}>
+            <AnswersProvider>{children}</AnswersProvider>
+          </GenerationProvider>
+        </main>
       </body>
     </html>
   );

@@ -34,8 +34,8 @@
 
   body {
     /* Fine dots, like the print grain of old paper. */
-    background: radial-gradient(var(--dots) 0.6px, transparent 0.8px)
-      0 0 / 5px 5px var(--color-paper);
+    background: radial-gradient(var(--dots) 0.6px, transparent 0.8px) 0 0 / 5px
+      5px var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -73,8 +73,9 @@
 
   select.field {
     padding-inline-end: 1.25rem;
-    background: linear-gradient(45deg, transparent 50%, var(--color-ink) 50%)
-        right 5px center / 5px 5px no-repeat,
+    background:
+      linear-gradient(45deg, transparent 50%, var(--color-ink) 50%) right 5px
+        center / 5px 5px no-repeat,
       linear-gradient(-45deg, transparent 50%, var(--color-ink) 50%) right
         center / 5px 5px no-repeat;
   }
@@ -129,8 +130,41 @@
     }
   }
 
+  /* An invisible slider over the waveform. */
+  .seek {
+    @apply absolute inset-x-0 top-1/2 h-11 w-full -translate-y-1/2 cursor-pointer appearance-none bg-transparent;
+  }
+
+  .seek::-webkit-slider-thumb {
+    @apply h-11 w-1 appearance-none bg-transparent;
+  }
+
+  .seek::-moz-range-thumb {
+    @apply h-11 w-1 rounded-none border-0 bg-transparent;
+  }
+
+  /* Bars over a dotted line. A bar and its gap are 6px, as in lib/waveform.ts. */
+  .waveform {
+    @apply flex h-8 min-w-0 flex-1 items-center gap-[3px] overflow-hidden;
+
+    background: repeating-linear-gradient(
+        to right,
+        var(--color-rule) 0 3px,
+        transparent 3px 6px
+      )
+      center / 100% 3px no-repeat;
+  }
+
+  .waveform > span {
+    @apply min-h-[3px] w-[3px] shrink-0 bg-ink;
+  }
+
   .button {
     @apply h-12 bg-ink px-6 text-start text-base font-bold text-paper transition-colors enabled:hover:bg-muted disabled:bg-rule disabled:text-muted;
+  }
+
+  .button-outlined {
+    @apply border border-ink bg-transparent text-ink enabled:hover:bg-hover disabled:border-rule disabled:bg-transparent;
   }
 
   .text-button {

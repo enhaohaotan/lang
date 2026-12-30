@@ -1,26 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { generateAction } from "@/app/actions";
+import { useGeneration } from "@/components/generation";
 import type { Messages } from "@/lib/messages";
 import type { Skill } from "@/types";
 
-export function GenerateForm({
+export function GenerateButton({
   skill,
   ready,
+  outlined,
   t,
 }: {
   skill: Skill;
   ready: boolean;
+  /** For pages where submitting an answer is the main action. */
+  outlined: boolean;
   t: Messages;
 }) {
-  const [state, action, pending] = useActionState(generateAction, {});
+  const { pending, error, generate } = useGeneration(skill);
 
   return (
-    <form action={action}>
-      <input type="hidden" name="skill" value={skill} />
-      <button disabled={pending || !ready} className="button">
+    <div>
+      <button
+        type="button"
+        onClick={generate}
+        disabled={pending || !ready}
+        className={outlined ? "button button-outlined" : "button"}
+      >
         {pending ? t.generating : t.generate}
       </button>
       {!ready && (
@@ -31,8 +37,8 @@ export function GenerateForm({
         </p>
       )}
       <p role="alert" className="mt-3 text-sm text-alert empty:hidden">
-        {state.error}
+        {error}
       </p>
-    </form>
+    </div>
   );
 }

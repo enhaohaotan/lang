@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import {
   createMaterial,
   getAiSettings,
@@ -30,14 +29,14 @@ import {
   skillLevelsInputSchema,
 } from "@/lib/schemas";
 import { prompts } from "@/prompts";
+import type { Skill } from "@/types";
 
 export type FormState = { error?: string; saved?: boolean };
 
 export async function generateAction(
-  _state: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const { skill } = generateInputSchema.parse(Object.fromEntries(formData));
+  input: Skill,
+): Promise<{ id?: number; error?: string }> {
+  const { skill } = generateInputSchema.parse({ skill: input });
 
   const user = await getCurrentUser();
   const { t } = await getI18n();
@@ -73,7 +72,7 @@ export async function generateAction(
   }
 
   revalidatePath("/", "layout");
-  redirect(`/${skill}?id=${id}`);
+  return { id };
 }
 
 export async function setLearningLanguageAction(formData: FormData) {

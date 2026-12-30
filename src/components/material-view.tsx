@@ -1,3 +1,6 @@
+import { AudioPlayer } from "@/components/audio-player";
+import { VoiceRecorder } from "@/components/voice-recorder";
+import { WritingAnswer } from "@/components/writing-answer";
 import type { Material } from "@/db/schema";
 import {
   capitalize,
@@ -25,8 +28,13 @@ export async function MaterialMeta({
 }
 
 export async function MaterialView({ material }: { material: Material }) {
-  const { locale } = await getI18n();
-  const { language, title } = material;
+  const { locale, t } = await getI18n();
+  const { language, title, skill } = material;
+  const text = (
+    <div lang={language} className="max-w-[62ch] whitespace-pre-line">
+      {material.content.text}
+    </div>
+  );
   return (
     <article dir={textDirection(language)}>
       <h2
@@ -41,11 +49,58 @@ export async function MaterialView({ material }: { material: Material }) {
           {formatDate(material.createdAt, locale)}
         </bdi>
       </p>
-      <div
-        lang={language}
-        className="mt-4 border-t-2 border-ink pt-4 text-[1.0625rem] leading-normal whitespace-pre-line md:mt-8 md:pt-8 md:text-xl md:leading-relaxed"
-      >
-        <div className="max-w-[62ch]">{material.content.text}</div>
+      <div className="mt-4 border-t-2 border-ink pt-4 text-[1.0625rem] leading-normal md:mt-8 md:pt-8 md:text-xl md:leading-relaxed">
+        {skill === "listening" ? (
+          <>
+            {/* TODO: Use the material's own audio once it is generated. */}
+            <AudioPlayer
+              key={material.id}
+              src="/sample-listening.m4a"
+              t={{ play: t.play, pause: t.pause, position: t.position }}
+            />
+            <details key={`transcript-${material.id}`} className="mt-4">
+              <summary className="w-fit cursor-pointer py-2 text-sm">
+                {t.transcript}
+              </summary>
+              <div className="mt-2">{text}</div>
+            </details>
+          </>
+        ) : (
+          text
+        )}
+        {skill === "speaking" && (
+          <div className="mt-6">
+            <VoiceRecorder
+              key={material.id}
+              materialId={material.id}
+              t={{
+                play: t.play,
+                pause: t.pause,
+                position: t.position,
+                record: t.record,
+                stopRecording: t.stopRecording,
+                recordAgain: t.recordAgain,
+                microphoneFailed: t.microphoneFailed,
+                submit: t.submit,
+                submitted: t.submitted,
+              }}
+            />
+          </div>
+        )}
+        {skill === "writing" && (
+          <div className="mt-6">
+            <WritingAnswer
+              key={material.id}
+              materialId={material.id}
+              language={language}
+              t={{
+                yourAnswer: t.yourAnswer,
+                submit: t.submit,
+                submitted: t.submitted,
+              }}
+            />
+          </div>
+        )}
       </div>
     </article>
   );

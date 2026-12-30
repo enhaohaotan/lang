@@ -1,4 +1,4 @@
-import { GenerateForm } from "@/components/generate-form";
+import { GenerateButton } from "@/components/generate-button";
 import { MaterialView } from "@/components/material-view";
 import {
   getAiSettings,
@@ -39,7 +39,14 @@ export async function SkillPage({
         </p>
       )}
       <div className="mt-8 md:mt-12">
-        <GenerateForm skill={skill} ready={ready} t={t} />
+        <GenerateButton
+          skill={skill}
+          ready={ready}
+          outlined={
+            Boolean(material) && (skill === "speaking" || skill === "writing")
+          }
+          t={t}
+        />
       </div>
     </div>
   );
