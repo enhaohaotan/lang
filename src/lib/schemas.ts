@@ -11,21 +11,46 @@ import {
 
 /* ---------- AI output ---------- */
 
-/** Shape of `materials.content`. */
-export const contentSchema = z.object({
-  text: z.string().describe("The full material as plain text"),
-});
-export type MaterialContent = z.infer<typeof contentSchema>;
-
-/** Full object the model must return. */
-export const generatedMaterialSchema = z.object({
+const metadata = {
   genre: z.string().describe("Kind of text, one or two words"),
   topic: z.string().describe("Subject, one to three words"),
   title: z.string(),
   summary: z.string().describe("One sentence in English"),
-  content: contentSchema,
+};
+
+const textContentSchema = z.object({
+  text: z.string().describe("The full material as plain text"),
 });
-export type GeneratedMaterial = z.infer<typeof generatedMaterialSchema>;
+
+const segmentSchema = z.object({
+  speaker: z
+    .string()
+    .nullable()
+    .describe("The speaker's name in a conversation, otherwise null"),
+  voice: z
+    .enum(["female", "male"])
+    .describe("The voice that suits the speaker, the same in all their turns"),
+  text: z.string().describe("Only the words that are spoken"),
+});
+export type Segment = z.infer<typeof segmentSchema>;
+
+/** What the model must return for speaking, reading and writing. */
+export const textMaterialSchema = z.object({
+  ...metadata,
+  content: textContentSchema,
+});
+
+/** What the model must return for listening. */
+export const listeningMaterialSchema = z.object({
+  ...metadata,
+  content: z.object({ segments: z.array(segmentSchema).min(1) }),
+});
+
+/** Shape of `materials.content`. */
+export type MaterialContent =
+  | z.infer<typeof textContentSchema>
+  /** `audio` is the name of the file in the AUDIO bucket. */
+  | { segments: Segment[]; audio: string };
 
 /* ---------- Form input ---------- */
 

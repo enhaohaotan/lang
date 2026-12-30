@@ -1,6 +1,6 @@
 # Lang
 
-A prompt-driven AI language learning app. Next.js App Router, TypeScript, SQLite (Cloudflare D1), Drizzle, OpenAI SDK, Zod and Tailwind CSS.
+A prompt-driven AI language learning app. Next.js App Router, TypeScript, SQLite (Cloudflare D1), Cloudflare R2, Drizzle, OpenAI SDK, Zod and Tailwind CSS.
 
 ## Getting started
 
@@ -17,7 +17,9 @@ The API key is encrypted with `ENCRYPTION_KEY` before it is stored, and only its
 
 ## Data flow
 
-`generate-form` → `app/actions.ts` → read the database (user, learning language, level for the skill, metadata of its last 30 materials) → `prompts/` → `lib/ai.ts` (validated with Zod) → insert into `materials` → redirect to `/{skill}?id=…`
+`generate-button` → `app/actions.ts` → read the database (user, learning language, level for the skill, metadata of its last 30 materials) → `prompts/` → `lib/ai.ts` (validated with Zod) → insert into `materials` → open `/{skill}?id=…`
+
+For listening, the model returns a script split into segments with speakers. `lib/speech.ts` reads it aloud with the same API key, and the audio goes into the R2 bucket `AUDIO` before the material is saved. `/audio/{id}` plays it to its owner only.
 
 ## Structure
 
@@ -34,11 +36,13 @@ The interface follows the user's preferred language. Latin and Ancient Greek can
 
 ## Database
 
-After changing `src/db/schema.ts`, run `npm run db:push` to update the local database. Development uses a local copy of Cloudflare D1 in `.wrangler/`, which is not committed.
+After changing `src/db/schema.ts`, run `npm run db:push` to update the local database. Development uses local copies of Cloudflare D1 and R2 in `.wrangler/`, which are not committed.
 
 ## Deployment
 
 `npm run preview` runs the production build locally in the Workers runtime. `npm run deploy` publishes it to Cloudflare.
+
+The bucket is created once with `npx wrangler r2 bucket create lang-audio`.
 
 The deployed Worker needs its own key: `openssl rand -base64 32 | npx wrangler secret put ENCRYPTION_KEY`.
 

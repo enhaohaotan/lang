@@ -1,5 +1,6 @@
 "use server";
 
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { revalidatePath } from "next/cache";
 import {
   createMaterial,
@@ -16,20 +17,29 @@ import {
   setLearningLanguage,
   updateUser,
 } from "@/db/queries";
-import { aiErrorMessage, checkCredentials, generateMaterial } from "@/lib/ai";
+import {
+  type AiCredentials,
+  aiErrorMessage,
+  checkCredentials,
+  generateMaterial,
+} from "@/lib/ai";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { getI18n } from "@/lib/i18n";
+import { createSpeech } from "@/lib/speech";
 import {
   aiSettingsInputSchema,
   generateInputSchema,
   knownLanguageInputSchema,
   languageInputSchema,
+  listeningMaterialSchema,
   preferredLanguageInputSchema,
   profileInputSchema,
   skillLevelsInputSchema,
+  textMaterialSchema,
 } from "@/lib/schemas";
 import { prompts } from "@/prompts";
-import type { Skill } from "@/types";
+import type { Prompt } from "@/prompts/shared";
+import type { LanguageCode, Skill } from "@/types";
 
 export type FormState = { error?: string; saved?: boolean };
 
@@ -55,10 +65,14 @@ export async function generateAction(
 
   let id: number;
   try {
-    const generated = await generateMaterial(prompt, {
+    const credentials = {
       model: ai.model,
       apiKey: await decrypt(ai.encryptedKey),
-    });
+    };
+    const generated =
+      skill === "listening"
+        ? await generateListening(prompt, language, credentials)
+        : await generateMaterial(prompt, textMaterialSchema, credentials);
     const material = await createMaterial({
       userId: user.id,
       language,
@@ -73,6 +87,24 @@ export async function generateAction(
 
   revalidatePath("/", "layout");
   return { id };
+}
+
+/** Writes the script, then reads it aloud and stores the audio. */
+async function generateListening(
+  prompt: Prompt,
+  language: LanguageCode,
+  credentials: AiCredentials,
+) {
+  const { content, ...metadata } = await generateMaterial(
+    prompt,
+    listeningMaterialSchema,
+    credentials,
+  );
+  const { segments } = content;
+  const speech = await createSpeech(segments, language, credentials.apiKey);
+  const audio = `${crypto.randomUUID()}.wav`;
+  await getCloudflareContext().env.AUDIO.put(audio, speech);
+  return { ...metadata, content: { segments, audio } };
 }
 
 export async function setLearningLanguageAction(formData: FormData) {

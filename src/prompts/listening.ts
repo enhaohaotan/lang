@@ -27,5 +27,5 @@ export const listeningPrompt = (ctx: PromptContext) =>
     ctx,
     LEVEL_GUIDE[ctx.level],
     `Write a short script of about ${WORD_COUNT[ctx.level]} words in natural spoken language, meant to be heard, not read.
-Put only the script in content.text. If there is more than one speaker, start each turn on a new line with the speaker's name and a colon.`,
+If it is a conversation, make each turn a segment with the speaker's name. Otherwise return a single segment without a name. Names are not read aloud, so never put them in front of the text.`,
   );

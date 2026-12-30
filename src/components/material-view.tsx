@@ -30,11 +30,7 @@ export async function MaterialMeta({
 export async function MaterialView({ material }: { material: Material }) {
   const { locale, t } = await getI18n();
   const { language, title, skill } = material;
-  const text = (
-    <div lang={language} className="max-w-[62ch] whitespace-pre-line">
-      {material.content.text}
-    </div>
-  );
+  const { content } = material;
   return (
     <article dir={textDirection(language)}>
       <h2
@@ -50,23 +46,31 @@ export async function MaterialView({ material }: { material: Material }) {
         </bdi>
       </p>
       <div className="mt-4 border-t-2 border-ink pt-4 text-[1.0625rem] leading-normal md:mt-8 md:pt-8 md:text-xl md:leading-relaxed">
-        {skill === "listening" ? (
+        {"segments" in content ? (
           <>
-            {/* TODO: Use the material's own audio once it is generated. */}
             <AudioPlayer
               key={material.id}
-              src="/sample-listening.m4a"
+              src={`/audio/${material.id}`}
               t={{ play: t.play, pause: t.pause, position: t.position }}
             />
             <details key={`transcript-${material.id}`} className="mt-4">
               <summary className="w-fit cursor-pointer py-2 text-sm">
                 {t.transcript}
               </summary>
-              <div className="mt-2">{text}</div>
+              <div lang={language} className="mt-2 max-w-[62ch] space-y-2">
+                {content.segments.map(({ speaker, text }, index) => (
+                  <p key={index} className="whitespace-pre-line">
+                    {speaker && <strong>{speaker}: </strong>}
+                    {text}
+                  </p>
+                ))}
+              </div>
             </details>
           </>
         ) : (
-          text
+          <div lang={language} className="max-w-[62ch] whitespace-pre-line">
+            {content.text}
+          </div>
         )}
         {skill === "speaking" && (
           <div className="mt-6">
