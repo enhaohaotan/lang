@@ -30,7 +30,6 @@ import {
   skillLevelsInputSchema,
 } from "@/lib/schemas";
 import { prompts } from "@/prompts";
-import { GENRES } from "@/types";
 
 export type FormState = { error?: string; saved?: boolean };
 
@@ -52,13 +51,12 @@ export async function generateAction(
   const prompt = prompts[skill]({
     language,
     level,
-    genres: GENRES[skill],
     recent: await getRecentMaterials(user.id, skill),
   });
 
   let id: number;
   try {
-    const generated = await generateMaterial(skill, prompt, {
+    const generated = await generateMaterial(prompt, {
       model: ai.model,
       apiKey: await decrypt(ai.encryptedKey),
     });

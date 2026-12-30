@@ -2,22 +2,20 @@ import "server-only";
 import OpenAI, { APIError } from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import type { Prompt } from "@/prompts/shared";
-import type { AiModel, Skill } from "@/types";
+import type { AiModel } from "@/types";
 import { generatedMaterialSchema, type GeneratedMaterial } from "./schemas";
 
 export type AiCredentials = { apiKey: string; model: AiModel };
 
 export async function generateMaterial(
-  skill: Skill,
   prompt: Prompt,
   { apiKey, model }: AiCredentials,
 ): Promise<GeneratedMaterial> {
-  const schema = generatedMaterialSchema(skill);
   const response = await new OpenAI({ apiKey }).responses.parse({
     model,
     instructions: prompt.system,
     input: prompt.user,
-    text: { format: zodTextFormat(schema, "material") },
+    text: { format: zodTextFormat(generatedMaterialSchema, "material") },
   });
   if (!response.output_parsed) {
     throw new Error("The model returned no usable material.");

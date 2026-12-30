@@ -2,12 +2,10 @@ import { z } from "zod";
 import {
   AI_MODELS,
   CEFR_LEVELS,
-  GENRES,
   INTERFACE_LANGUAGES,
   LANGUAGE_CODES,
   type Skill,
   SKILLS,
-  TOPICS,
   USER_LEVELS,
 } from "@/types";
 
@@ -19,19 +17,15 @@ export const contentSchema = z.object({
 });
 export type MaterialContent = z.infer<typeof contentSchema>;
 
-/** Full object the model must return for a skill. */
-export function generatedMaterialSchema(skill: Skill) {
-  return z.object({
-    genre: z.enum(GENRES[skill]),
-    topic: z.enum(TOPICS),
-    title: z.string(),
-    summary: z.string().describe("One sentence in English"),
-    content: contentSchema,
-  });
-}
-export type GeneratedMaterial = z.infer<
-  ReturnType<typeof generatedMaterialSchema>
->;
+/** Full object the model must return. */
+export const generatedMaterialSchema = z.object({
+  genre: z.string().describe("Kind of text, one or two words"),
+  topic: z.string().describe("Subject, one to three words"),
+  title: z.string(),
+  summary: z.string().describe("One sentence in English"),
+  content: contentSchema,
+});
+export type GeneratedMaterial = z.infer<typeof generatedMaterialSchema>;
 
 /* ---------- Form input ---------- */
 

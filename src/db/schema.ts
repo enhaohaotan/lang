@@ -12,7 +12,6 @@ import {
   INTERFACE_LANGUAGES,
   LANGUAGE_CODES,
   SKILLS,
-  TOPICS,
   USER_LEVELS,
 } from "@/types";
 
@@ -97,7 +96,7 @@ export const materials = sqliteTable(
     skill: text("skill", { enum: SKILLS }).notNull(),
     level: text("level", { enum: CEFR_LEVELS }).notNull(),
     genre: text("genre").notNull(),
-    topic: text("topic", { enum: TOPICS }).notNull(),
+    topic: text("topic").notNull(),
     title: text("title").notNull(),
     summary: text("summary").notNull(),
     // SQLite has no jsonb column type: stored as JSON text, typed by Drizzle.

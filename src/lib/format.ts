@@ -30,3 +30,6 @@ export function languageOptions(locale: InterfaceLanguage) {
 
 export const textDirection = (language: LanguageCode) =>
   language === "ar" ? "rtl" : "ltr";
+
+export const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);

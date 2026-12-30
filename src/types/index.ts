@@ -2,29 +2,6 @@ export const SKILLS = ["listening", "speaking", "reading", "writing"] as const;
 
 export type Skill = (typeof SKILLS)[number];
 
-export const GENRES = {
-  listening: ["dialogue", "interview", "announcement"],
-  speaking: ["roleplay", "discussion", "description"],
-  reading: ["story", "news", "essay"],
-  writing: ["email", "opinion", "narrative"],
-} as const satisfies Record<Skill, readonly string[]>;
-
-export const TOPICS = [
-  "family",
-  "home",
-  "food",
-  "health",
-  "work",
-  "education",
-  "shopping",
-  "travel",
-  "culture",
-  "nature",
-  "technology",
-] as const;
-
-export type Topic = (typeof TOPICS)[number];
-
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
 export type CefrLevel = (typeof CEFR_LEVELS)[number];

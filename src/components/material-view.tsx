@@ -1,5 +1,10 @@
 import type { Material } from "@/db/schema";
-import { formatDate, languageName, textDirection } from "@/lib/format";
+import {
+  capitalize,
+  formatDate,
+  languageName,
+  textDirection,
+} from "@/lib/format";
 import { getI18n } from "@/lib/i18n";
 
 /** Language, level, genre and topic on one line. */
@@ -8,13 +13,15 @@ export async function MaterialMeta({
 }: {
   material: Pick<Material, "language" | "level" | "genre" | "topic">;
 }) {
-  const { locale, t } = await getI18n();
+  const { locale } = await getI18n();
   const { language, level, genre, topic } = material;
-  return [
-    `${languageName(language, locale)} ${level}`,
-    t.genres[genre as keyof typeof t.genres] ?? genre,
-    t.topics[topic] ?? topic,
-  ].join(", ");
+  return (
+    <>
+      {languageName(language, locale)} {level},{" "}
+      <bdi lang={language}>{capitalize(genre)}</bdi>,{" "}
+      <bdi lang={language}>{capitalize(topic)}</bdi>
+    </>
+  );
 }
 
 export async function MaterialView({ material }: { material: Material }) {

@@ -26,7 +26,7 @@ The API key is encrypted with `ENCRYPTION_KEY` before it is stored, and only its
 - `src/db`: schema, client and queries
 - `src/prompts`: shared parts in `shared.ts`, plus one file per skill
 - `src/lib`: AI call, sign-in check, encryption, Zod schemas and interface text
-- `src/types`: skills, genres, topics, levels and languages
+- `src/types`: skills, levels, languages and AI models
 
 ## Languages
 
