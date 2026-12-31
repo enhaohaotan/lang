@@ -27,5 +27,5 @@ export const listeningPrompt = (ctx: PromptContext) =>
     ctx,
     LEVEL_GUIDE[ctx.level],
     `Write a short script of about ${WORD_COUNT[ctx.level]} words in natural spoken language, meant to be heard, not read.
-If it is a conversation, make each turn a segment with the speaker's name. Otherwise return a single segment without a name, spoken by a man. Names are not read aloud, so never put them in front of the text.`,
+If it is a conversation, make each turn a segment with the speaker's name. Otherwise return a single segment without a name. A man reads it, so when the speaker talks about himself, use masculine forms wherever the language marks gender, such as in adjectives and participles. Names are not read aloud, so never put them in front of the text.`,
   );

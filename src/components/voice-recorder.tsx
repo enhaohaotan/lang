@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAnswer } from "@/components/answers";
 import { AudioPlayer, formatTime } from "@/components/audio-player";
+import { SubmitArrow } from "@/components/submit-arrow";
 import type { Messages } from "@/lib/messages";
 import { BAR_WIDTH, getLevel } from "@/lib/waveform";
 
@@ -120,28 +121,24 @@ export function VoiceRecorder({
             src={recording.src}
             knownDuration={recording.seconds}
             t={t}
-          />
-          <div className="mt-4 flex items-center gap-6">
+          >
+            <SubmitArrow
+              submitted={submitted}
+              // TODO: Send the recording once there is feedback on it.
+              onSubmit={() => updateAnswer({ submitted: true })}
+              t={t}
+            />
+          </AudioPlayer>
+          {!submitted && (
             <button
               type="button"
-              // TODO: Send the recording once there is feedback on it.
-              onClick={() => updateAnswer({ submitted: true })}
-              disabled={submitted}
-              className="button button-outlined"
+              onClick={start}
+              disabled={status === "starting"}
+              className="text-button mt-2"
             >
-              {submitted ? t.submitted : t.submit}
+              {t.recordAgain}
             </button>
-            {!submitted && (
-              <button
-                type="button"
-                onClick={start}
-                disabled={status === "starting"}
-                className="text-button"
-              >
-                {t.recordAgain}
-              </button>
-            )}
-          </div>
+          )}
         </>
       ) : (
         <div className="flex items-center gap-4 text-sm">

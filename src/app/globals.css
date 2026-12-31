@@ -163,10 +163,6 @@
     @apply h-12 bg-ink px-6 text-start text-base font-bold text-paper transition-colors enabled:hover:bg-muted disabled:bg-rule disabled:text-muted;
   }
 
-  .button-outlined {
-    @apply border border-ink bg-transparent text-ink enabled:hover:bg-hover disabled:border-rule disabled:bg-transparent;
-  }
-
   .text-button {
     @apply min-h-11 text-sm underline decoration-rule underline-offset-4 hover:decoration-ink;
   }

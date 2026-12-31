@@ -1,6 +1,7 @@
 "use client";
 
 import { useAnswer } from "@/components/answers";
+import { SubmitArrow } from "@/components/submit-arrow";
 import type { Messages } from "@/lib/messages";
 import type { LanguageCode } from "@/types";
 
@@ -17,7 +18,7 @@ export function WritingAnswer({
   const { text = "", submitted = false } = answer;
 
   return (
-    <div>
+    <div className="relative max-w-[62ch]">
       <textarea
         lang={language}
         aria-label={t.yourAnswer}
@@ -26,17 +27,16 @@ export function WritingAnswer({
         value={text}
         onChange={(event) => updateAnswer({ text: event.target.value })}
         readOnly={submitted}
-        className="block field-sizing-content min-h-40 w-full max-w-[62ch] resize-none rounded-none border border-ink bg-transparent p-3 placeholder:text-muted read-only:border-rule focus-visible:-outline-offset-2"
+        className="block field-sizing-content min-h-40 w-full resize-none rounded-none border border-ink bg-transparent p-3 pb-18 placeholder:text-muted read-only:border-rule focus-visible:-outline-offset-2"
       />
-      <button
-        type="button"
+      <SubmitArrow
+        submitted={submitted}
+        disabled={!text.trim()}
         // TODO: Send the answer once there is feedback on it.
-        onClick={() => updateAnswer({ submitted: true })}
-        disabled={submitted || !text.trim()}
-        className="button button-outlined mt-4"
-      >
-        {submitted ? t.submitted : t.submit}
-      </button>
+        onSubmit={() => updateAnswer({ submitted: true })}
+        className="absolute end-3 bottom-3"
+        t={t}
+      />
     </div>
   );
 }

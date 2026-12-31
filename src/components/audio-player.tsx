@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Messages } from "@/lib/messages";
 import { BAR_WIDTH, getLevels, readSamples } from "@/lib/waveform";
+
+const SPEEDS = [0.5, 0.75, 0.9, 1];
 
 export const formatTime = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -11,11 +13,15 @@ export function AudioPlayer({
   src,
   knownDuration = 0,
   t,
+  children,
 }: {
   src: string;
   /** For fresh recordings, as browsers leave the length out of the file. */
   knownDuration?: number;
-  t: Pick<Messages, "play" | "pause" | "position">;
+  /** The speed can be changed only if its label is given. */
+  t: Pick<Messages, "play" | "pause" | "position"> & { speed?: string };
+  /** Shown at the end of the row. */
+  children?: ReactNode;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -59,6 +65,10 @@ export function AudioPlayer({
   function seek(to: number) {
     if (audio.current) audio.current.currentTime = to;
     setTime(to);
+  }
+
+  function changeSpeed(speed: number) {
+    if (audio.current) audio.current.playbackRate = speed;
   }
 
   return (
@@ -115,6 +125,21 @@ export function AudioPlayer({
       <span dir="ltr" className="shrink-0 text-sm tabular-nums">
         {formatTime(time)} / {formatTime(duration)}
       </span>
+      {t.speed && (
+        <select
+          aria-label={t.speed}
+          defaultValue={1}
+          onChange={(event) => changeSpeed(Number(event.target.value))}
+          className="field w-auto shrink-0 text-sm tabular-nums"
+        >
+          {SPEEDS.map((speed) => (
+            <option key={speed} value={speed}>
+              {speed}×
+            </option>
+          ))}
+        </select>
+      )}
+      {children}
     </div>
   );
 }

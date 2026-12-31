@@ -51,7 +51,12 @@ export async function MaterialView({ material }: { material: Material }) {
             <AudioPlayer
               key={material.id}
               src={`/audio/${material.id}`}
-              t={{ play: t.play, pause: t.pause, position: t.position }}
+              t={{
+                play: t.play,
+                pause: t.pause,
+                position: t.position,
+                speed: t.speed,
+              }}
             />
             <details key={`transcript-${material.id}`} className="mt-4">
               <summary className="w-fit cursor-pointer py-2 text-sm">
