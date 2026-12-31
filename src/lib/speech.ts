@@ -29,7 +29,8 @@ export async function createSpeech(
 
   await Promise.all(
     [...speakers.values()].map(async (lines) => {
-      const { voice } = lines[0];
+      // A single speaker is always read by the same male voice.
+      const voice = speakers.size > 1 ? lines[0].voice : "male";
       const voices = VOICES[voice];
       const clips = await readLines(
         lines.map((line) => line.text),
