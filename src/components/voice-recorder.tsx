@@ -127,7 +127,7 @@ export function VoiceRecorder({
               // TODO: Send the recording once there is feedback on it.
               onClick={() => updateAnswer({ submitted: true })}
               disabled={submitted}
-              className="button"
+              className="button button-outlined"
             >
               {submitted ? t.submitted : t.submit}
             </button>

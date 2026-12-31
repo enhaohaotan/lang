@@ -8,13 +8,10 @@ import type { Skill } from "@/types";
 export function GenerateButton({
   skill,
   ready,
-  outlined,
   t,
 }: {
   skill: Skill;
   ready: boolean;
-  /** For pages where submitting an answer is the main action. */
-  outlined: boolean;
   t: Messages;
 }) {
   const { pending, error, generate } = useGeneration(skill);
@@ -25,7 +22,7 @@ export function GenerateButton({
         type="button"
         onClick={generate}
         disabled={pending || !ready}
-        className={outlined ? "button button-outlined" : "button"}
+        className="button"
       >
         {pending ? t.generating : t.generate}
       </button>

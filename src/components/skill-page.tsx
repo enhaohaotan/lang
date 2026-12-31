@@ -39,14 +39,7 @@ export async function SkillPage({
         </p>
       )}
       <div className="mt-8 md:mt-12">
-        <GenerateButton
-          skill={skill}
-          ready={ready}
-          outlined={
-            Boolean(material) && (skill === "speaking" || skill === "writing")
-          }
-          t={t}
-        />
+        <GenerateButton skill={skill} ready={ready} t={t} />
       </div>
     </div>
   );

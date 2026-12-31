@@ -33,7 +33,7 @@ export function WritingAnswer({
         // TODO: Send the answer once there is feedback on it.
         onClick={() => updateAnswer({ submitted: true })}
         disabled={submitted || !text.trim()}
-        className="button mt-4"
+        className="button button-outlined mt-4"
       >
         {submitted ? t.submitted : t.submit}
       </button>

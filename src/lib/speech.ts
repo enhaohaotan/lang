@@ -50,6 +50,11 @@ export async function createSpeech(
   );
 }
 
+/** The model speaks many languages, and slips into English if not told. */
+const getInstructions = (language: string) =>
+  `You are a native speaker of ${language}, recording audio for people who learn it. Read the supplied text aloud exactly as written. Do not answer it or add anything.
+Speak only ${language}, with the same native accent from start to finish. Pronounce every word as a native speaker of ${language} does, also names, short words and words that look like English.`;
+
 /** Reads one speaker's lines in order. A connection keeps a single voice. */
 async function readLines(
   lines: string[],
@@ -65,6 +70,11 @@ async function readLines(
   let chunks: Buffer[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
 
+  const output = {
+    format: { type: "audio/pcm", rate: SAMPLE_RATE } as const,
+    voice,
+  };
+
   const readNext = () =>
     connection.send({
       type: "response.create",
@@ -72,11 +82,9 @@ async function readLines(
         // Leaves earlier lines out of the context, so they are not billed again.
         conversation: "none",
         output_modalities: ["audio"],
-        audio: {
-          output: { format: { type: "audio/pcm", rate: SAMPLE_RATE }, voice },
-        },
+        audio: { output },
         reasoning: { effort: "minimal" },
-        instructions: `Read the supplied ${LANGUAGES[language]} text aloud exactly as written. Do not answer it or add anything.`,
+        instructions: getInstructions(LANGUAGES[language]),
         input: [
           {
             type: "message",
@@ -96,13 +104,31 @@ async function readLines(
 
       connection.on("error", ({ error }) => fail(error?.code ?? "connection"));
       connection.socket.addEventListener("close", () => fail("closed early"));
-      connection.socket.addEventListener("open", readNext);
+      // A voice given only with a response is ignored, so the session sets it.
+      connection.socket.addEventListener("open", () =>
+        connection.send({
+          type: "session.update",
+          session: { type: "realtime", audio: { output } },
+        }),
+      );
+      connection.on("session.updated", ({ session }) => {
+        const audio = session.type === "realtime" ? session.audio : undefined;
+        // Checked before any audio is made, as audio is the expensive part.
+        if (audio?.output && audio.output.voice !== voice) {
+          return fail(`got the voice ${audio.output.voice}, not ${voice}`);
+        }
+        readNext();
+      });
       connection.on("response.output_audio.delta", ({ delta }) => {
         chunks.push(Buffer.from(delta, "base64"));
       });
       connection.on("response.done", ({ response }) => {
         if (response.status !== "completed" || chunks.length === 0) {
           return fail(response.status ?? "no audio");
+        }
+        const usedVoice = response.audio?.output?.voice;
+        if (usedVoice && usedVoice !== voice) {
+          console.warn(`Asked for the voice ${voice}, got ${usedVoice}`);
         }
         clips.push(Buffer.concat(chunks));
         chunks = [];
